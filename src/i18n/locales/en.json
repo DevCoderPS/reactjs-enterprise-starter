@@ -1,0 +1,62 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "settings":  "Settings",
+    "logout":    "Sign Out"
+  },
+  "auth": {
+    "welcomeBack":       "Welcome back.",
+    "signInSubtitle":    "Sign in to continue to ProjectX.",
+    "createAccount":     "Create your account.",
+    "registerSubtitle":  "Join ProjectX in seconds.",
+    "email":             "Email",
+    "password":          "Password",
+    "signIn":            "Sign In",
+    "register":          "Create Account",
+    "noAccount":         "Don't have an account?",
+    "hasAccount":        "Already have an account?",
+    "signUp":            "Sign up",
+    "signInLink":        "Sign in",
+    "emailPlaceholder":  "you@example.com",
+    "passwordPlaceholder": "••••••••",
+    "role":              "Role",
+    "optional":          "(optional)"
+  },
+  "dashboard": {
+    "title":    "Dashboard",
+    "greeting": "Good {{time}}, {{name}}.",
+    "subtitle": "Here's what's happening today.",
+    "morning":  "morning",
+    "afternoon":"afternoon",
+    "evening":  "evening",
+    "role":     "Role",
+    "email":    "Email",
+    "userId":   "User ID",
+    "status":   "Status",
+    "active":   "Active",
+    "card1":    "Access Granted",
+    "card2":    "Sessions Today",
+    "card3":    "API Health",
+    "card3val": "Nominal"
+  },
+  "settings": {
+    "title":       "Settings",
+    "subtitle":    "Manage your preferences.",
+    "appearance":  "Appearance",
+    "language":    "Language",
+    "lightMode":   "Light",
+    "darkMode":    "Dark",
+    "systemMode":  "System",
+    "account":     "Account",
+    "emailLabel":  "Email address",
+    "roleLabel":   "Role",
+    "memberSince": "Member since"
+  },
+  "errors": {
+    "invalidCredentials": "Invalid email or password.",
+    "serverError":        "Something went wrong. Please try again.",
+    "required":           "This field is required.",
+    "invalidEmail":       "Enter a valid email address.",
+    "passwordWeak":       "Password must be 8+ characters with uppercase, lowercase, number and special character."
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "nav": {
+    "dashboard": "ဒတ်ရှ်ဘုတ်",
+    "settings":  "ဆက်တင်များ",
+    "logout":    "ထွက်မည်"
+  },
+  "auth": {
+    "welcomeBack":       "ပြန်လာတာ ကြိုဆိုပါတယ်။",
+    "signInSubtitle":    "ProjectX သို့ ဆက်လက်ဝင်ရောက်ပါ။",
+    "createAccount":     "အကောင့်တစ်ခု ဖန်တီးပါ။",
+    "registerSubtitle":  "ProjectX တွင် ပါဝင်ပါ။",
+    "email":             "အီးမေးလ်",
+    "password":          "စကားဝှက်",
+    "signIn":            "ဝင်ရောက်မည်",
+    "register":          "အကောင့်ဖွင့်မည်",
+    "noAccount":         "အကောင့်မရှိသေးဘူးလား?",
+    "hasAccount":        "အကောင့်ရှိပြီးသားလား?",
+    "signUp":            "အကောင့်ဖွင့်ပါ",
+    "signInLink":        "ဝင်ရောက်ပါ",
+    "emailPlaceholder":  "you@example.com",
+    "passwordPlaceholder": "••••••••",
+    "role":              "အခန်းကဏ္ဍ",
+    "optional":          "(ရွေးချယ်နိုင်)"
+  },
+  "dashboard": {
+    "title":    "ဒတ်ရှ်ဘုတ်",
+    "greeting": "မင်္ဂလာပါ {{name}}။",
+    "subtitle": "ယနေ့ဖြစ်ရပ်များ ကြည့်ရှုပါ။",
+    "morning":  "နံနက်",
+    "afternoon": "နေ့လည်",
+    "evening":  "ညနေ",
+    "role":     "အခန်းကဏ္ဍ",
+    "email":    "အီးမေးလ်",
+    "userId":   "အသုံးပြုသူ ID",
+    "status":   "အခြေအနေ",
+    "active":   "တက်ကြွ",
+    "card1":    "ဝင်ရောက်ခွင့်",
+    "card2":    "ယနေ့ Session",
+    "card3":    "API အခြေအနေ",
+    "card3val": "ပုံမှန်"
+  },
+  "settings": {
+    "title":       "ဆက်တင်များ",
+    "subtitle":    "နှစ်သက်မှုများ စီမံပါ။",
+    "appearance":  "ပုံသဏ္ဍာန်",
+    "language":    "ဘာသာစကား",
+    "lightMode":   "လင်းညိုး",
+    "darkMode":    "မှောင်မိုက်",
+    "systemMode":  "စနစ်",
+    "account":     "အကောင့်",
+    "emailLabel":  "အီးမေးလ်လိပ်စာ",
+    "roleLabel":   "အခန်းကဏ္ဍ",
+    "memberSince": "အဖွဲ့ဝင်ဖြစ်သည်မှစ၍"
+  },
+  "errors": {
+    "invalidCredentials": "အီးမေးလ် သို့မဟုတ် စကားဝှက် မမှန်ကန်ပါ။",
+    "serverError":        "တစ်ခုခု မှားယွင်းသည်။ ထပ်မံကြိုးစားပါ။",
+    "required":           "ဤနယ်ပယ် လိုအပ်သည်။",
+    "invalidEmail":       "မှန်ကန်သော အီးမေးလ်လိပ်စာ ထည့်သွင်းပါ။",
+    "passwordWeak":       "စကားဝှက် ၈ လုံးနှင့်အထက် ကြီးမြင့်ဆဲလ် ငယ်မြင့်ဆဲလ် နံပါတ် နှင့် အထူးအက္ခရာ ပါဝင်ရမည်။"
+  }
+}
