@@ -21,7 +21,7 @@ const roleBadge: Record<UserRole, 'purple'|'blue'|'zinc'> = {
 }
 
 function Avatar({ email, avatarPath }: { email: string; avatarPath?: string | null }) {
-  const url = ""//avatarUrl(avatarPath)
+  const url = '';//avatarUrl(avatarPath)
   return (
     <div className="w-9 h-9 rounded-full bg-brand-100 dark:bg-brand-900/40 flex items-center justify-center text-brand-700 dark:text-brand-400 text-sm font-semibold shrink-0 select-none overflow-hidden">
       {url ? <img src={url} alt={email} className="w-full h-full object-cover" /> : email[0].toUpperCase()}
@@ -140,7 +140,7 @@ export default function UsersPage() {
   const actor        = useAuthStore(s => s.user)
   const isSuperAdmin = actor?.role === 'SUPER_ADMIN'
 
-  const { data, loading, page, setPage, applyFilters, create, update, remove } = useUsers()
+  const { data, loading, page, setPage, limit, changeLimit, applyFilters, create, update, remove } = useUsers()
 
   const [formOpen,      setFormOpen]      = useState(false)
   const [editTarget,    setEditTarget]    = useState<User | null>(null)
@@ -331,7 +331,9 @@ export default function UsersPage() {
             totalPages={data?.totalPages}
             total={data?.total}
             onPageChange={setPage}
-            pageSizeLabel="users"
+            limit={limit}
+            onLimitChange={changeLimit}
+            pageSizeLabel="rows"
           />
         </Card>
       </div>

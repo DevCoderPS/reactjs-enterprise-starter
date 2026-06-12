@@ -59,6 +59,8 @@ interface TableProps<T> {
   selectable?: boolean
   selectedKeys?: Set<string>
   onSelectionChange?: (keys: Set<string>) => void
+  /** Render extra bulk-action buttons in the selection toolbar */
+  bulkActions?: (selectedKeys: Set<string>, clear: () => void) => ReactNode
 
   // Row interaction
   onRowClick?: (row: T) => void
@@ -69,6 +71,10 @@ interface TableProps<T> {
   total?: number
   onPageChange?: (page: number) => void
   pageSizeLabel?: string // e.g. "users"
+  /** Current page size — enables the "Rows per page" selector */
+  limit?: number
+  onLimitChange?: (limit: number) => void
+  limitOptions?: number[]
 
   // Mobile card rendering — if provided, used instead of the default
   // stacked-column mobile layout
@@ -96,6 +102,45 @@ const alignClass: Record<NonNullable<ColumnDef<unknown>['align']>, string> = {
   left: 'text-left',
   center: 'text-center',
   right: 'text-right',
+}
+
+/** Build a compact page-number list with ellipses, e.g. 1 … 4 5 6 … 12 */
+function pageNumbers(current: number, total: number): (number | '…')[] {
+  const delta = 1
+  const range: (number | '…')[] = []
+  const left = Math.max(2, current - delta)
+  const right = Math.min(total - 1, current + delta)
+
+  range.push(1)
+  if (left > 2) range.push('…')
+  for (let i = left; i <= right; i++) range.push(i)
+  if (right < total - 1) range.push('…')
+  if (total > 1) range.push(total)
+
+  return range
+}
+
+function PageButton({ children, active, disabled, onClick, ariaLabel }: {
+  children: ReactNode; active?: boolean; disabled?: boolean; onClick?: () => void; ariaLabel?: string
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      aria-label={ariaLabel}
+      aria-current={active ? 'page' : undefined}
+      className={clsx(
+        'w-8 h-8 flex items-center justify-center text-sm font-medium rounded-apple border transition-all duration-150',
+        active
+          ? 'bg-brand-600 border-brand-600 text-white shadow-sm'
+          : 'bg-white dark:bg-zinc-800 border-separator dark:border-zinc-700 text-text-primary dark:text-white hover:bg-surface-grouped dark:hover:bg-zinc-700',
+        disabled && 'opacity-40 cursor-not-allowed hover:bg-white dark:hover:bg-zinc-800',
+      )}
+    >
+      {children}
+    </button>
+  )
 }
 
 // ── Sort icon ────────────────────────────────────────────────────────────────
@@ -145,10 +190,10 @@ function Checkbox({ checked, indeterminate, onChange, ariaLabel }: {
       aria-label={ariaLabel}
       onClick={(e) => { e.stopPropagation(); onChange() }}
       className={clsx(
-        'w-4.5 h-4.5 rounded-[6px] border flex items-center justify-center transition-all duration-150 shrink-0',
+        'w-4.5 h-4.5 rounded-[6px] border flex items-center justify-center transition-all duration-150 shrink-0 active:scale-90',
         checked || indeterminate
-          ? 'bg-brand-600 border-brand-600'
-          : 'bg-white dark:bg-zinc-800 border-separator dark:border-zinc-600 hover:border-brand-400',
+          ? 'bg-brand-600 border-brand-600 scale-100'
+          : 'bg-white dark:bg-zinc-800 border-separator dark:border-zinc-600 hover:border-brand-400 hover:scale-105',
       )}
     >
       {indeterminate ? (
@@ -195,12 +240,16 @@ export function Table<T>({
   selectable,
   selectedKeys: selectedKeysProp,
   onSelectionChange,
+  bulkActions,
   onRowClick,
   page,
   totalPages,
   total,
   onPageChange,
   pageSizeLabel = 'items',
+  limit,
+  onLimitChange,
+  limitOptions = [10, 15, 25, 50],
   renderMobileCard,
   className,
 }: TableProps<T>) {
@@ -267,17 +316,40 @@ export function Table<T>({
   return (
     <div className={className}>
       {/* Selection toolbar */}
-      {selectable && someSelected && (
-        <div className="flex items-center justify-between px-5 py-2.5 bg-brand-50 dark:bg-brand-900/20 border-b border-separator dark:border-zinc-800 text-sm">
-          <span className="text-brand-700 dark:text-brand-400 font-medium">
-            {selectedKeys.size} selected
-          </span>
-          <button
-            onClick={() => setSelectedKeys(new Set())}
-            className="text-xs text-text-secondary dark:text-zinc-400 hover:text-text-primary dark:hover:text-white transition-colors"
-          >
-            Clear selection
-          </button>
+      {selectable && (
+        <div
+          className={clsx(
+            'sticky top-0 z-10 overflow-hidden transition-all duration-300 ease-out',
+            someSelected ? 'max-h-16' : 'max-h-0',
+          )}
+        >
+          <div className="flex items-center justify-between gap-3 px-5 py-2.5 bg-gradient-to-r from-brand-50 to-brand-100/60 dark:from-brand-900/30 dark:to-brand-900/10 border-b border-separator dark:border-zinc-800 text-sm animate-fade-in">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="flex items-center justify-center w-5 h-5 rounded-full bg-brand-600 text-white text-[11px] font-semibold tabular-nums shrink-0">
+                {selectedKeys.size}
+              </span>
+              <span className="text-brand-700 dark:text-brand-400 font-medium truncate">
+                selected
+              </span>
+              {total !== undefined && allKeys.length < total && allSelected && (
+                <button
+                  onClick={() => {/* hook left for "select all matching" wiring by caller */}}
+                  className="text-xs text-brand-600 dark:text-brand-400 underline hover:no-underline whitespace-nowrap"
+                >
+                  Select all {total}
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              {bulkActions?.(selectedKeys, () => setSelectedKeys(new Set()))}
+              <button
+                onClick={() => setSelectedKeys(new Set())}
+                className="text-xs text-text-secondary dark:text-zinc-400 hover:text-text-primary dark:hover:text-white transition-colors whitespace-nowrap"
+              >
+                Clear selection
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -429,28 +501,83 @@ export function Table<T>({
       )}
 
       {/* ── Pagination ── */}
-      {!loading && displayData.length > 0 && totalPages !== undefined && totalPages > 1 && (
-        <div className="flex items-center justify-between px-5 py-3.5 border-t border-separator dark:border-zinc-800">
-          <span className="text-xs text-text-tertiary dark:text-zinc-500">
-            {page !== undefined && `Page ${page} of ${totalPages}`}
-            {total !== undefined && ` · ${total} ${pageSizeLabel}`}
-          </span>
-          <div className="flex gap-2">
-            <button
-              disabled={!page || page <= 1}
-              onClick={() => onPageChange?.((page ?? 1) - 1)}
-              className="h-8 px-3 text-sm font-medium rounded-apple border border-separator dark:border-zinc-700 bg-white dark:bg-zinc-800 text-text-primary dark:text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-surface-grouped dark:hover:bg-zinc-700 transition-colors"
-            >
-              ← Prev
-            </button>
-            <button
-              disabled={!page || page >= totalPages}
-              onClick={() => onPageChange?.((page ?? 1) + 1)}
-              className="h-8 px-3 text-sm font-medium rounded-apple border border-separator dark:border-zinc-700 bg-white dark:bg-zinc-800 text-text-primary dark:text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-surface-grouped dark:hover:bg-zinc-700 transition-colors"
-            >
-              Next →
-            </button>
+      {!loading && displayData.length > 0 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 border-t border-separator dark:border-zinc-800">
+          {/* Rows per page */}
+          <div className="flex items-center gap-4 text-xs text-text-tertiary dark:text-zinc-500 order-2 sm:order-1">
+            {onLimitChange && limit !== undefined && (
+              <label className="flex items-center gap-2">
+                <span>Rows per page</span>
+                <span className="relative inline-flex items-center">
+                  <select
+                    value={limit}
+                    onChange={e => onLimitChange(Number(e.target.value))}
+                    className="appearance-none h-7 pl-2 pr-6 rounded-apple border border-separator dark:border-zinc-700 bg-white dark:bg-zinc-800 text-text-primary dark:text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer"
+                  >
+                    {limitOptions.map(n => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                  <svg className="absolute right-1.5 w-3 h-3 pointer-events-none text-text-tertiary dark:text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </span>
+              </label>
+            )}
+            {total !== undefined && page !== undefined && limit !== undefined && (
+              <span className="whitespace-nowrap">
+                Showing {Math.min((page - 1) * limit + 1, total)}–{Math.min(page * limit, total)} of {total} {pageSizeLabel}
+              </span>
+            )}
+            {total !== undefined && (page === undefined || limit === undefined) && (
+              <span className="whitespace-nowrap">{total} {pageSizeLabel}</span>
+            )}
           </div>
+
+          {/* Page navigation */}
+          {totalPages !== undefined && totalPages > 1 && (
+            <div className="flex items-center gap-3 order-1 sm:order-2">
+              <span className="text-xs text-text-tertiary dark:text-zinc-500 whitespace-nowrap hidden sm:inline">
+                Page {page} of {totalPages}
+              </span>
+              <div className="flex items-center gap-1">
+                <PageButton disabled={!page || page <= 1} onClick={() => onPageChange?.(1)} ariaLabel="First page">
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M18 19l-7-7 7-7M11 19l-7-7 7-7"/>
+                  </svg>
+                </PageButton>
+                <PageButton disabled={!page || page <= 1} onClick={() => onPageChange?.((page ?? 1) - 1)} ariaLabel="Previous page">
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/>
+                  </svg>
+                </PageButton>
+
+                {pageNumbers(page ?? 1, totalPages).map((p, idx) =>
+                  p === '…' ? (
+                    <span key={`ellipsis-${idx}`} className="w-8 h-8 flex items-center justify-center text-xs text-text-tertiary dark:text-zinc-500">…</span>
+                  ) : (
+                    <PageButton
+                      key={p}
+                      active={p === page}
+                      onClick={() => onPageChange?.(p)}
+                      ariaLabel={`Page ${p}`}
+                    >
+                      {p}
+                    </PageButton>
+                  )
+                )}
+
+                <PageButton disabled={!page || page >= totalPages} onClick={() => onPageChange?.((page ?? 1) + 1)} ariaLabel="Next page">
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7"/>
+                  </svg>
+                </PageButton>
+                <PageButton disabled={!page || page >= totalPages} onClick={() => onPageChange?.(totalPages)} ariaLabel="Last page">
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 5l7 7-7 7M13 5l7 7-7 7"/>
+                  </svg>
+                </PageButton>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

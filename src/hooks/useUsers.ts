@@ -4,10 +4,11 @@ import { usersApi } from '@/lib/users.api'
 import { User } from '@/types/auth'
 import { PaginatedUsers, UpdateUserPayload, CreateUserPayload, ListUsersParams } from '@/types/users'
 
-export function useUsers(limit = 15) {
+export function useUsers(initialLimit = 15) {
   const [data, setData]       = useState<PaginatedUsers | null>(null)
   const [loading, setLoading] = useState(false)
   const [page, setPage]       = useState(1)
+  const [limit, setLimit]     = useState(initialLimit)
   const [filters, setFilters] = useState<ListUsersParams>({})
 
   const fetch = useCallback(async () => {
@@ -22,6 +23,7 @@ export function useUsers(limit = 15) {
   useEffect(() => { void fetch() }, [fetch])
 
   const applyFilters = (f: ListUsersParams) => { setFilters(f); setPage(1) }
+  const changeLimit = (l: number) => { setLimit(l); setPage(1) }
 
   const create = async (payload: CreateUserPayload, avatar?: File): Promise<User | null> => {
     try {
@@ -50,5 +52,5 @@ export function useUsers(limit = 15) {
     catch { toast.error('Failed to delete user') }
   }
 
-  return { data, loading, page, setPage, filters, applyFilters, create, update, remove, refetch: fetch }
+  return { data, loading, page, setPage, limit, changeLimit, filters, applyFilters, create, update, remove, refetch: fetch }
 }
