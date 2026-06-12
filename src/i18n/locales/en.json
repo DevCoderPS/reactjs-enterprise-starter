@@ -1,26 +1,27 @@
 {
   "nav": {
     "dashboard": "Dashboard",
+    "users":     "Users",
     "settings":  "Settings",
     "logout":    "Sign Out"
   },
   "auth": {
-    "welcomeBack":       "Welcome back.",
-    "signInSubtitle":    "Sign in to continue to ProjectX.",
-    "createAccount":     "Create your account.",
-    "registerSubtitle":  "Join ProjectX in seconds.",
-    "email":             "Email",
-    "password":          "Password",
-    "signIn":            "Sign In",
-    "register":          "Create Account",
-    "noAccount":         "Don't have an account?",
-    "hasAccount":        "Already have an account?",
-    "signUp":            "Sign up",
-    "signInLink":        "Sign in",
-    "emailPlaceholder":  "you@example.com",
-    "passwordPlaceholder": "••••••••",
-    "role":              "Role",
-    "optional":          "(optional)"
+    "welcomeBack":        "Welcome back.",
+    "signInSubtitle":     "Sign in to continue to ProjectX.",
+    "createAccount":      "Create your account.",
+    "registerSubtitle":   "Join ProjectX in seconds.",
+    "email":              "Email",
+    "password":           "Password",
+    "signIn":             "Sign In",
+    "register":           "Create Account",
+    "noAccount":          "Don't have an account?",
+    "hasAccount":         "Already have an account?",
+    "signUp":             "Sign up",
+    "signInLink":         "Sign in",
+    "emailPlaceholder":   "you@example.com",
+    "passwordPlaceholder":"••••••••",
+    "role":               "Role",
+    "optional":           "(optional)"
   },
   "dashboard": {
     "title":    "Dashboard",
